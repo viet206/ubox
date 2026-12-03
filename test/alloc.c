@@ -3,10 +3,16 @@
 
 int main() {
 
-	LMM_NEW_POOL(buf0,64);
-	ptr_t p;
+	byte_t buf[32];
+	lmm_t* lmm;
 
-	printf("max size: %d byte\n",64 * 4);
+	mm_linit(&lmm,buf,32);
 
-	if (!lmm_alloc(&p,buf0,sizeof(int))
+	char* a;
+
+	mm_lalloc(&a,lmm,16);
+
+	mem_copy(a,"Hello World",12);
+
+	puts(a);
 }

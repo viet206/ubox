@@ -24,10 +24,11 @@ typedef union {
 	uint_t* u;
 }ptr_t;
 
-typedef enum {
-	LINEAR_FREE,
-	LINEAR_CLEAN
-}mode_clean;
+typedef struct {
+	int cur;
+	int cap;
+	byte_t cell[];
+}lmm_t; // Linear Memory Manament type
 
 int mem_copy(byte_t* restrict dst,byte_t* restrict src,uint_t size);
 int mem_clear(byte_t* restrict mem,uint_t size);
@@ -35,6 +36,10 @@ int str_to_int(int* restrict result,const char* const number,uint_t len);
 int str_length(uint_t* restrict result,const char* const s,uint_t max_size);
 int str_equal(const char* const dst,const char* const src,uint_t n);
 int int_to_str(char* restrict buf,uint_t size,int number);
-const char* msg_to_str(int errcode);
+
+int mm_linit(lmm_t** restrict dst,char* buf,int cap);
+int mm_lalloc(char** restrict dst,lmm_t* restrict mem,int size);
+int mm_sfree(lmm_t* restrict buf,int size);
+int mm_lreset(lmm_t* mem);
 
 #endif

@@ -54,37 +54,47 @@ int mem_clear(byte_t* restrict mem,uint_t size) {
 	return TRUE;
 }
 
-int lmm_alloc(ptr_t* restrict addr,ptr_t* restrict pool,uint_t size) {
+int mm_linit(lmm_t** restrict mem,char* buf,int cap) {
 
-	if ( addr == VOID || pool == VOID ) return FALSE;
+	if ( mem == VOID || buf == VOID ) return FALSE;
 
-	uint_t limit = pool->u[0];
-	uint_t cur = pool->u[1];
+	int mem_valid = cap - sizeof(lmm_t);
 
-	if ( cur + size > limit ) return FALSE;
-
-	pool->u[cur] = size;
-	addr =  &pool[cur + 1];
+	*mem = (lmm_t*) buf;
+	(*mem)->cap = cap;
+	(*mem)->cur = 0;
+	
+	if(! mem_clear((*mem)->cell,mem_valid)) return FALSE;
 
 	return TRUE;
 }
 
-int pool_free(uint_t* restrict pool,int mode_clean) {
+int mm_lalloc(char** restrict dst,lmm_t* restrict mem,int size) {
 
-	if ( pool == VOID ) return FALSE;
-	if ( pool[1] <= 0 ) return FALSE;
+	if ( dst == VOID || mem == VOID ) return FALSE;
 
-	int cur = pool[1];
-	int size = pool[cur - 1];
+	if ( mem->cur + size > mem->cap ) return FALSE;
+	
+	*dst = &mem->cell[mem->cur];
+	mem->cur += size;
 
-	switch (mode_clean) {
-		case LINEAR_FREE:
-			cur -= size + 1;
-			return TRUE;
-		case LINEAR_CLEAN:
-			cur -= size + 1;
-			return TRUE;
-		default:
-			return FALSE;
-	}
+	return TRUE;
+}
+
+int mm_sfree(lmm_t* restrict mem,int size) {
+
+	if ( mem == VOID ) return FALSE;
+
+	mem->cur -= size;
+
+	return TRUE;
+}
+
+int mm_lreset(lmm_t* restrict mem) {
+
+	if ( mem == VOID ) return FALSE;
+
+	mem->cur = 0;
+
+	return TRUE;
 }
