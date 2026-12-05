@@ -1,3 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+.clangd linguist-language=YAML
+CHANGELOG linguist-language=Markdown
+README.md linguist-language=Markdown
+docs/** linguist-language=Markdown
 test/Makefile linguist-language=Makefile
+src/ubox.h linguist-language=C
