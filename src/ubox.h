@@ -5,13 +5,14 @@
 
 #define TRUE 1
 #define FALSE 0
+#define UBOX_NULL (void*)0
 
 #define is_Align(ptr,num) ((ptr & (num - 1)) == 0)
 
 typedef unsigned int uint_t;
 typedef unsigned short uhalf_t;
 typedef unsigned char byte_t;
-typedef unsigned long long ull_t;
+typedef unsigned long long int ull_t;
 
 typedef struct {
 	uint_t cur;
@@ -37,7 +38,7 @@ int int_to_str(char* restrict buf,uint_t size,int number);
 
 int mm_linit(lmm_t** restrict dst,char* buf,uint_t cap);
 int mm_lalloc(byte_t** restrict dst,lmm_t* restrict mem,uint_t size);
-int mm_sfree(lmm_t* restrict buf,uint_t size);
+int mm_srback(lmm_t* restrict buf,uint_t size);
 int mm_lreset(lmm_t* mem);
 
 #endif

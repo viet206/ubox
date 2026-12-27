@@ -43,31 +43,35 @@ int mem_clear(byte_t* restrict mem,uint_t size) {
 }
 
 int mm_linit(lmm_t** restrict mem,char* buf,uint_t cap) {
-	if ( cap == 0 ) return FALSE;
+	if ( !mem || !(*mem) ) return FALSE;
+	if ( !buf ) return FALSE;
 
 	*mem = (lmm_t*) buf;
-	(*mem)->cap = cap;
+	(*mem)->cap = cap - (uint_t)sizeof(lmm_t);
 	(*mem)->cur = 0;
 
 	return TRUE;
 }
 
 int mm_lalloc(byte_t** restrict dst,lmm_t* restrict mem,uint_t size) {
-	if ( mem->cur + size > mem->cap ) return FALSE;
-	
+	if (!dst || !mem ) return FALSE;
+	if (( mem->cur + size ) > mem->cap ) return FALSE;
+
 	*dst = &mem->cell[mem->cur];
-	mem->cur += size;
+	mem->cur += size + 1;
 
 	return TRUE;
 }
 
-int mm_sfree(lmm_t* restrict mem,uint_t size) {
+// rback = rollback
+int mm_srback(lmm_t* restrict mem,uint_t size) {
+    if ( size > mem->cur ) return FALSE;
 	mem->cur -= size;
 	return TRUE;
 }
 
 int mm_lreset(lmm_t* restrict mem) {
-	uint_t cap = mem->cap;
-	mem_clear((byte_t* restrict)mem,cap);
+    if (!mem) return FALSE;
+	mem->cur = 0;
 	return TRUE;
 }

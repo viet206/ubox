@@ -1,45 +1,46 @@
-#include <stdio.h>
 #include "ubox.h"
-#include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 
-#define DMP(ptr,size) \
-	for ( i = 0 ; i < size ; i++ ) { \
-		if (( i % 8) == 0) puts(""); \
-		printf(" %02x",ptr[i]); \
-	}
-
 int main() {
-	int i;
-	const char* err;
-	char buf[64] = {0};
-	lmm_t* pool;
-	char* str = "Hello ubox";
-	int len;
+	byte_t buf[16] = {0};
+	lmm_t* l;
 
-	if(!mm_linit(&pool,buf,64)) {
-		printf("Error:\n");
-		printf("size lmm: %d\n",(int)sizeof(lmm_t));
-		exit(1);
+	printf("size buf: 16\n");
+
+	if (!mm_linit(&l,buf,16)) {
+		puts("Init Error");
+		return 1;
 	}
 
-	str_length(&len,str,30);
-
-	byte_t* s;
-	if(!mm_lalloc(&s,pool,len)) {
-		printf("Error: s\n");
-		exit(1);
+	byte_t* s1;
+	if (!mm_lalloc(&s1,l,strlen("Hi"))) {
+		puts("Alloc Error");
+		return 1;
 	}
 
-	mem_copy(s,str,len);
+	byte_t* s2;
+	if (!mm_lalloc(&s2,l,strlen("World"))) {
+		puts("S2 Error");
+		return 1;
+	}
 
-	printf("str: %s\n",s);
+	byte_t* s3;
+	if (!mm_lalloc(&s3,l,strlen("Hello World"))) {
+		puts("S3 Error");
+		return 1;
+	}
 
-	DMP(s,32);
+	mem_copy(s3,"Hello World",strlen("Hello World"));
+	mem_copy(s1,"Hi",strlen("Hi"));
+	mem_copy(s2,"World",strlen("World"));
 
-	printf("\nre-print: %s\n",s);
+	printf("s1: %s\n",s1);
+	printf("s2: %s\n",s2);
+	printf("s3: %s\n",s3);
 
-	mm_lreset(pool);
-
-	DMP(buf,64);
+	for ( int i = 0 ; i < 64 ; i++ ) {
+		if (( i % 8 ) == 0 ) putchar('\n');
+		printf("%02x ",buf[i]);
+	}
 }
