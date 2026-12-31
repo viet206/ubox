@@ -1,43 +1,26 @@
 #include "ubox.h"
 
-int mem_copy(byte_t* restrict dst,byte_t* restrict src,uint_t size) {
-	ptr_t d;
-	ptr_t s;
-	d.b = dst;
-	s.b = src;
+int ubox_mem_copy(ubox_vptr d,ubox_vptr s,ubox_uint size) {
+	if ( !d || !s ) return UBOX_FALSE;
 
-	for ( ; size >= 8 ; size -= 8 ) {
-		*d.ll = *s.ll;
-		++d.ll;
-		++s.ll;
+	ubox_cast dst;
+	ubox_cast src;
+	dst.vptr = d;
+	src.vptr = s;
+
+	for ( ; size < sizeof(ubox_ulong) ; ) {
+		*(dst.ulong) = *(src.ulong);
+		++(dst.ulong);
+		++(src.ulong);
 	}
-	for ( ; size >= 2 ; size -= 2 ) {
-		*d.h = *s.h;
-		++d.h;
-		++s.h;
+	for ( ; size < sizeof(ubox_uhalf) ; ) {
+		*dst.uhalf = *src.uhalf;
+		++(dst.uhalf);
+		++(src.uhalf);
 	}
 	if ( size > 0 ) {
-		*d.b = *s.b;
+		*dst.byte = *src.byte;
 	}
 
-	return TRUE;
-}
-
-int mem_clear(byte_t* restrict mem,uint_t size) {
-	ptr_t d;
-	d.b = mem;
-
-	for ( ; size >= 8 ; size -= 8 ) {
-		*d.ll = 0;
-		++d.ll;
-	}
-	for ( ; size >= 2 ; size -= 2 ) {
-		*d.h = 0;
-		++d.h;
-	}
-	if ( size > 0 ) {
-		*d.b = 0;
-	}
-
-	return TRUE;
+	return UBOX_TRUE;
 }

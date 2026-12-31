@@ -1,63 +1,75 @@
-#ifndef MICRO_BOX_C_H
-#define MICRO_BOX_C_H
+#ifndef MICRO_BOX
+#define MICRO_BOX
 
-#define UBOX_VERSION "0.1.1"
+/*
+Ưu tiên đặt tên dài để dễ hiểu , nhưng không nên quá dài
+- namespace_module_function_obj
+Như:
+- ubox_mem_copy_uint
+*/
 
-#define TRUE 1
-#define FALSE 0
+#define UBOX_VERSION "0.1.2"
+#define UBOX_TRUE 1
+#define UBOX_FALSE 0
 #define UBOX_NULL (void*)0
 
-#define is_Align(ptr,num) ((ptr & (num - 1)) == 0)
+typedef unsigned int ubox_uint;
+typedef unsigned short ubox_uhalf;
+typedef unsigned char ubox_byte;
+typedef void* ubox_vptr;
+typedef unsigned long ubox_ulong;
 
-typedef unsigned int uint_t;
-typedef unsigned short uhalf_t;
-typedef unsigned char byte_t;
-typedef unsigned long long int ull_t;
-
-// Stack Memory Manament type
+// Linear Memory Context
 typedef struct {
-	uint_t cur;
-	uint_t cap;
-	byte_t cell[];
-}stack_mman_t;
+	ubox_uint cap;
+	ubox_uint cur;
+	ubox_byte data[];
+}linear_memctx;
 
 typedef struct {
-    uint_t size;
-    uint_t pad;
-    char* data;
-}str_t;
+	ubox_uint len;
+	ubox_uint obj_size; // dung lượng đã cấp phát cho obj này
+	char* str;
+}ubox_str;
 
 typedef union {
-	uhalf_t* h;
-	byte_t* b;
-	ull_t* ll;
-	uint_t* u;
-	char* c;
-	stack_mman_t* lmm;
-	void* v;
-}ptr_t;
+	ubox_uint uint;
+	ubox_byte byte;
+	ubox_uhalf uhalf;
+	ubox_ulong ulong;
 
-// For raw Data
-int mem_copy(byte_t* dst,byte_t* src,uint_t size);
-int mem_clear(byte_t* mem,uint_t size);
+	// Pointer
+	ubox_vptr vptr;
+	ubox_byte* byte_ptr;
+	ubox_uhalf* uhalf_ptr;
+	ubox_ulong* ulong_ptr;
+}ubox_cast;
 
-// For String
-int string(stack_mman_t* mem,char* str);
-int string_view(stack_mman_t* mem,char* str);
+// ==========================================
+// MEMORY API
+// ==========================================
+int ubox_mem_copy(ubox_vptr d,ubox_vptr s,ubox_uint size);
 
-int str_range(uint_t* result,const char* s,uint_t max_size);
-int str_equal(const char* dst,const char* src,uint_t n);
-int str_concat(char* sd,char* sr);
-int str_length(char* str);
+// ==========================================
+// LINEAR ALLOCATOR API
+// ==========================================
+int ubox_lmc_init(
+	linear_memctx** memctx,
+	ubox_vptr buf,
+	ubox_uint buf_size,
+	ubox_uint obj_slot
+);
+int ubox_lmc_alloc(
+	ubox_vptr* ptr,
+	linear_memctx* memctx,
+	ubox_uint size
+);
+int ubox_lmc_free(linear_memctx* memctx);
+int ubox_lmc_destroy(linear_memctx* memctx);
 
-// For Convert data
-int str_to_int(int *result, const char *number, uint_t len);
-int int_to_str(byte_t *buf, uint_t size, int number);
-
-// For Stack Memory Manament
-int smm_init(stack_mman_t** dst,char* buf,uint_t cap);
-int smm_alloc(void** dst,stack_mman_t* mem,uint_t size);
-int smm_rback(stack_mman_t* buf,uint_t size);
-int smm_reset(stack_mman_t* mem);
+// ==========================================
+// STRING API
+// ==========================================
+int ubox_str_new();
 
 #endif
